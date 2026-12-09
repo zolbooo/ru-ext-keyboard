@@ -26,7 +26,8 @@ private final class Delegate: UIResponder, UIApplicationDelegate {
                         print("PHASES init_ms=\((initialized-start)*1000) load_ms=\((loaded-initialized)*1000) layout_ms=\((laidOut-loaded)*1000)")
                     }
                     let buttons = self.buttons(in: keyboard.view)
-                    precondition(buttons.count == 37, "Expected 37 keys, got \(buttons.count)")
+                    precondition(buttons.count == 36, "Expected 36 keys, got \(buttons.count)")
+                    precondition(!buttons.contains { $0.accessibilityLabel == "Эмодзи" || $0.accessibilityLabel == "Следующая клавиатура" })
                     self.checkRouting(in: keyboard.view)
                     precondition(buttons.allSatisfy { $0.bounds.width > 0 && $0.bounds.height > 0 })
                     buttons.first { $0.accessibilityLabel == "Сдвиг" }!.sendActions(for: .touchUpInside)
@@ -74,7 +75,7 @@ private final class Delegate: UIResponder, UIApplicationDelegate {
                 keyboard.view.layoutIfNeeded()
                 self.checkRouting(in: keyboard.view)
                 let keys = self.buttons(in: keyboard.view)
-                precondition(keys.count == 37)
+                precondition(keys.count == 36)
                 for key in keys {
                     let frame = key.convert(key.bounds, to: keyboard.view)
                     precondition(frame.width > 0 && frame.height > 0)
@@ -88,6 +89,42 @@ private final class Delegate: UIResponder, UIApplicationDelegate {
                 let data = try! JSONSerialization.data(withJSONObject: frames, options: [.sortedKeys])
                 print("GEOMETRY width=\(width) " + String(data: data, encoding: .utf8)!)
             }
+            // Devices without the system globe bar get an in-keyboard switcher.
+            // An unhosted controller never needs one, so force it here.
+            let switcherKeyboard = KeyboardViewController()
+            switcherKeyboard.loadViewIfNeeded()
+            switcherKeyboard.setShowsInputModeSwitchKeyForTesting(true)
+            for width: CGFloat in [320, 393, 430, 852, 1024, 393] {
+                let height: CGFloat = width >= 560 ? 169 : 216
+                switcherKeyboard.view.frame = CGRect(x: 0, y: 0, width: width, height: height)
+                switcherKeyboard.view.setNeedsLayout()
+                switcherKeyboard.view.layoutIfNeeded()
+                self.checkRouting(in: switcherKeyboard.view)
+                let keys = self.buttons(in: switcherKeyboard.view)
+                precondition(keys.count == 37, "Expected 37 keys with switcher, got \(keys.count)")
+                precondition(!keys.contains { $0.accessibilityLabel == "Эмодзи" })
+                let frames = keys.map { $0.convert($0.bounds, to: switcherKeyboard.view) }
+                for frame in frames {
+                    precondition(frame.width > 0 && frame.height > 0)
+                    precondition(frame.minX >= 0 && frame.maxX <= width + 0.5)
+                    precondition(frame.minY >= 0 && frame.maxY <= height + 0.5)
+                }
+                // Bottom row: 123, globe, space, return, in order and without overlap.
+                let labels = ["Цифры", "Следующая клавиатура", "Пробел"]
+                let bottom = labels.map { label in keys.firstIndex { $0.accessibilityLabel == label }! } + [keys.count - 1]
+                for (left, right) in zip(bottom, bottom.dropFirst()) {
+                    precondition(frames[left].maxX <= frames[right].minX + 0.5, "Bottom-row keys overlap at width \(width)")
+                    precondition(abs(frames[left].minY - frames[right].minY) < 0.5)
+                }
+            }
+            // Re-checking against the real (unhosted: false) requirement rebuilds without the switcher.
+            switcherKeyboard.updateInputModeSwitchKeyForTesting()
+            switcherKeyboard.view.layoutIfNeeded()
+            self.checkRouting(in: switcherKeyboard.view)
+            let restoredKeys = self.buttons(in: switcherKeyboard.view)
+            precondition(restoredKeys.count == 36)
+            precondition(!restoredKeys.contains { $0.accessibilityLabel == "Следующая клавиатура" })
+
             let host = window.rootViewController!
             host.addChild(keyboard)
             host.view.addSubview(keyboard.view)
@@ -160,6 +197,18 @@ private final class Delegate: UIResponder, UIApplicationDelegate {
         view.subviews.flatMap { ($0 as? KeyboardButton).map { [$0] } ?? buttons(in: $0) }
     }
 }
+private extension KeyboardViewController {
+    func setShowsInputModeSwitchKeyForTesting(_ shows: Bool) {
+        showsInputModeSwitchKey = shows
+        rebuildKeyboard()
+    }
+
+    func updateInputModeSwitchKeyForTesting() {
+        precondition(!needsInputModeSwitchKey, "An unhosted keyboard should not need a switcher")
+        updateInputModeSwitchKey()
+    }
+}
+
 private extension KeyboardTouchRouterView {
     func checkKeyCenters(_ keys: [KeyboardButton]) {
         for key in keys {

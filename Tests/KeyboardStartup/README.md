@@ -39,7 +39,8 @@ layout at 393 × 216 points. It reports the first construction and the median of
 extension hosting, and display presentation; they are not end-to-end device
 keyboard activation measurements.
 
-Assertions cover 37 letter-page keys, nonzero key dimensions, shift, all three
+Assertions cover 36 letter-page keys (37 with the forced globe switcher, laid out
+at every test width and rebuilt away again), no emoji key, nonzero key dimensions, shift, all three
 pages, touch routing at every key center after page changes, resizing through
 320/393/430/852/1024/393-point widths, and opening/cancelling ө/ү/ё/ъ variants.
 `GEOMETRY` records allow comparison of key order and frames between versions.

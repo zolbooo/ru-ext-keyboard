@@ -54,6 +54,9 @@ final class KeyboardViewController: UIInputViewController {
     private lazy var backspaceWordTokenizer = NLTokenizer(unit: .word)
     private weak var returnKey: KeyboardButton?
     private var appliedReturnKeyType: UIReturnKeyType?
+    // Devices without the system globe bar (iPad, Touch ID iPhones) need an
+    // in-keyboard switcher. Read in viewWillAppear, alongside the other host traits.
+    private var showsInputModeSwitchKey = false
     private var cursorDocumentIdentifier: UUID?
     private var cursorActivationFeedback: UIImpactFeedbackGenerator?
     private var cursorSelectionFeedback: UISelectionFeedbackGenerator?
@@ -75,7 +78,20 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        updateInputModeSwitchKey()
         updateReturnKey()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // Fallback in case the host settles the switch-key requirement after appearance.
+        updateInputModeSwitchKey()
+    }
+
+    private func updateInputModeSwitchKey() {
+        guard needsInputModeSwitchKey != showsInputModeSwitchKey else { return }
+        showsInputModeSwitchKey = needsInputModeSwitchKey
+        rebuildKeyboard()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -330,14 +346,15 @@ final class KeyboardViewController: UIInputViewController {
         pageKey.setNativeUtilityTextStyle()
         row.addSubview(pageKey)
 
-        let emoji = makeIconKey(
-            "face.smiling",
-            accessibilityLabel: "Эмодзи"
-        ) { [weak self] in
-            self?.advanceToNextInputMode()
+        if showsInputModeSwitchKey {
+            let nextKeyboard = makeIconKey(
+                "globe",
+                accessibilityLabel: "Следующая клавиатура"
+            ) { [weak self] in
+                self?.advanceToNextInputMode()
+            }
+            row.addSubview(nextKeyboard)
         }
-        emoji.accessibilityHint = "Переключает на следующую установленную клавиатуру"
-        row.addSubview(emoji)
 
         let space = makeKey(title: "") { [weak self] in
             self?.insert(" ")
@@ -640,10 +657,15 @@ final class KeyboardViewController: UIInputViewController {
             for (index, key) in keys.enumerated() {
                 let keyWidth: CGFloat
                 if rowIndex == 3 {
-                    switch index {
-                    case 0, 1: keyWidth = metrics.bottomUtilityKeyWidth
-                    case 3: keyWidth = metrics.bottomSideKeyWidth
-                    default: keyWidth = availableWidth - 2 * metrics.bottomUtilityKeyWidth - metrics.bottomSideKeyWidth
+                    // Utility keys (123, optional globe), then space, then return.
+                    let utilityCount = keys.count - 2
+                    if index < utilityCount {
+                        keyWidth = metrics.bottomUtilityKeyWidth
+                    } else if index == keys.count - 1 {
+                        keyWidth = metrics.bottomSideKeyWidth
+                    } else {
+                        keyWidth = availableWidth - CGFloat(utilityCount) * metrics.bottomUtilityKeyWidth
+                            - metrics.bottomSideKeyWidth
                     }
                 } else {
                     keyWidth = availableWidth / CGFloat(keys.count)
