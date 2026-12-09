@@ -1,0 +1,16 @@
+Russian+ (shown on your device as “Русская+”) is a familiar Russian keyboard with quick access to Mongolian Cyrillic letters and the tugrik sign.
+
+Press and hold “о” to type “ө”, “у” to type “ү”, or “₽” to select “₮”. Useful variants for Russian letters, quotation marks, and symbols are included too.
+
+Features:
+• standard Russian layout;
+• ө and ү without switching keyboards;
+• Mongolian tugrik sign ₮;
+• number and symbol layouts;
+• light and dark appearances;
+• iPhone and iPad support;
+• fully offline operation.
+
+After installing, add the keyboard in Settings > General > Keyboard > Keyboards > Add New Keyboard, where it appears as “Русская+”.
+
+Russian+ does not collect or transmit anything you type. Full Access is optional and is used only for haptic feedback.

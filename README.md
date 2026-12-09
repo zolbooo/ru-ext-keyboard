@@ -21,6 +21,9 @@ Full Access is optional and is used only to enable keyboard haptic feedback.
 The app and keyboard contain no networking code and do not collect or transmit
 typed text.
 
+App Store metadata, reviewer notes, privacy copy, and the release checklist are
+in [`AppStore/`](AppStore/README.md).
+
 ## Distribution
 
 - `main` → **Main — TestFlight**: clean Release archive, **TestFlight
