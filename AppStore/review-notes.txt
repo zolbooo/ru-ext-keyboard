@@ -5,6 +5,6 @@ To test:
 2. Go to Settings > General > Keyboard > Keyboards > Add New Keyboard and add Русская+.
 3. Open any text field and select Русская+ with the globe key.
 4. Type normally. Long-press о for ө, у for ү, and ₽ on the symbols page for ₮.
-5. Tap the smiley-face key in the bottom row of Русская+ (or the system globe key below the keyboard on Face ID devices) to advance to the next installed keyboard.
+5. Tap the globe key to advance to the next installed keyboard. On Face ID iPhones it is the system globe key below the keyboard; on iPad and Touch ID iPhones it is in the bottom row of Русская+.
 
 The keyboard is fully functional without Full Access. Full Access is optional and is used only to allow haptic feedback. The app and extension contain no networking, analytics, advertising, third-party SDKs, or data collection. Typed text is never stored or transmitted.

@@ -61,8 +61,9 @@ does not appear in the submitted build.
 
 ## Final submission sequence
 
-1. Test install, enable, typing, keyboard switching (smiley-face key and system globe key), long-press variants, rotation,
-   dark mode, iPad layout, and operation with Full Access off on physical devices.
+1. Test install, enable, typing, globe-key switching (system key on Face ID
+   iPhones, in-keyboard key on iPad and Touch ID iPhones), long-press variants,
+   rotation, dark mode, iPad layout, and operation with Full Access off on physical devices.
 2. Archive the shared `RussianExtendedKeyboard` scheme in Release configuration.
 3. Validate the archive, resolve every warning, and upload it to App Store Connect.
 4. Select the processed build for version 1.0, add screenshots and the metadata.
